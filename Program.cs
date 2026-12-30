@@ -1,5 +1,12 @@
 var builder = WebApplication.CreateBuilder(args);
 
+// Render injects PORT at runtime. Bind only when it is set so local launch profiles still apply.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
@@ -13,7 +20,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Render terminates TLS at the edge and forwards HTTP to the app.
+// HTTPS redirection here would loop because the request scheme stays HTTP.
 app.UseRouting();
 
 app.UseAuthorization();
